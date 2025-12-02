@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI Calendar</title>
+
+    <style>
+        /* 전체 배경 */
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #dfe9f3, #ffffff);
+            height: 100vh;
+        }
+
+        /* 중앙 Glass 카드 */
+        .glass-container {
+            max-width: 720px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 35px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        /* 입력 필드 */
+        input, textarea {
+            width: 100%;
+            padding: 14px 15px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            background: rgba(255,255,255,0.6);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            background: rgba(255,255,255,0.85);
+            box-shadow: 0 4px 12px rgba(0,122,255,0.25);
+        }
+
+        textarea {
+            height: 90px;
+            resize: none;
+        }
+
+        /* 버튼 (Apple Blue 스타일) */
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, #007aff, #0058d0);
+            box-shadow: 0 6px 16px rgba(0,122,255,0.25);
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #0058d0, #0041a8);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,122,255,0.3);
+        }
+
+        /* 이벤트 카드 */
+        .event-box {
+            background: rgba(255,255,255,0.5);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border-left: 6px solid #007aff;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #1a202c;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glass-container">
+        <h1>AI Calendar</h1>
+
+        <input id="title" placeholder="Event Name">
+        <input id="start_date" type="date" placeholder="Start Date">
+        <input id="end_date" type="date" placeholder="End Date">
+        <input id="location" placeholder="Event Location">
+        <textarea id="note" placeholder="Important Notes..."></textarea>
+
+        <button onclick="addEvent()">Add Event</button>
+
+        <h2 style="margin-top: 35px; font-weight: 600;">Events</h2>
+        <div id="events"></div>
+    </div>
+
+    <script>
+        const backend = "{{ BACKEND_URL }}";
+
+        async function addEvent() {
+            const eventData = {
+                title: document.getElementById("title").value,
+                start_date: document.getElementById("start_date").value,
+                end_date: document.getElementById("end_date").value,
+                location: document.getElementById("location").value,
+                note: document.getElementById("note").value,
+            };
+
+            await fetch(`${backend}/add_event`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(eventData)
+            });
+
+            loadEvents();
+        }
+
+        async function loadEvents() {
+            const res = await fetch(`${backend}/events`);
+            const data = await res.json();
+
+            const list = document.getElementById("events");
+            list.innerHTML = "";
+
+            data.forEach(ev => {
+                const box = document.createElement("div");
+                box.className = "event-box";
+                box.innerHTML = `
+                    <div><span class="label">📌 ${ev.title}</span></div>
+                    <div>📅 ${ev.start_date} → ${ev.end_date}</div>
+                    <div>📍 ${ev.location}</div>
+                    <div>📝 ${ev.note}</div>
+                `;
+                list.appendChild(box);
+            });
+        }
+
+        loadEvents();
+    </script>
+</body>
+</html>
+

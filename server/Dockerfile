@@ -1,14 +1,12 @@
-
-FROM python:3.11-slim
+FROM python:3.10-slim
 
 WORKDIR /app
 
-RUN pip install --upgrade pip && pip install "poetry==2.1.2"
+# server/src 폴더 전체를 복사
+COPY server/src /app
 
-COPY pyproject.toml poetry.lock* ./
-RUN poetry install --no-interaction --no-root --no-ansi
+RUN pip install fastapi uvicorn pydantic
 
-COPY server/src/ ./src
+EXPOSE 8000
 
-EXPOSE 5003
-CMD ["poetry","run","python","src/server.py"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

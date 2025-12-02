@@ -1,15 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.10-slim
 
 WORKDIR /app
+COPY ./client/src /app
 
-RUN pip install --upgrade pip && pip install "poetry==2.1.2"
-
-# pyproject is at repo root (context = .), so this works:
-COPY pyproject.toml poetry.lock* ./
-RUN poetry install --no-interaction --no-root --no-ansi
-
-# bring in only client code
-COPY client/src/ ./src
+RUN pip install flask
 
 EXPOSE 5002
-CMD ["poetry","run","python","src/app.py"]
+
+CMD ["python", "app.py"]
